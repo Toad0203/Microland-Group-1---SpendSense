@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SpendSense – Team 1</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1a1a1a; }
+  .slide {
+    width: 13.333in; height: 7.5in; padding: 0.55in 0.7in;
+    page-break-after: always; display: flex; flex-direction: column;
+  }
+  .slide:last-child { page-break-after: auto; }
+  .top { display: flex; justify-content: space-between; align-items: baseline;
+         border-bottom: 3px solid #1f3864; padding-bottom: 0.12in; margin-bottom: 0.25in; }
+  h1 { margin: 0; font-size: 30pt; color: #1f3864; }
+  .tag { font-size: 12pt; color: #666; }
+  h2 { font-size: 15pt; color: #1f3864; margin: 0 0 0.08in; }
+  p, li { font-size: 13pt; line-height: 1.38; margin: 0; }
+  ul { margin: 0; padding-left: 0.25in; }
+  li { margin-bottom: 0.05in; }
+  .lead { font-size: 15pt; margin-bottom: 0.25in; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4in; flex: 1; }
+  table { border-collapse: collapse; width: 100%; font-size: 12pt; }
+  th, td { border: 1px solid #c9c9c9; padding: 0.06in 0.1in; text-align: left; vertical-align: top; }
+  th { background: #1f3864; color: #fff; font-weight: 600; }
+  code { font-family: Consolas, monospace; font-size: 11pt; background: #f1f1f1; padding: 0 3px; }
+  .flow { font-family: Consolas, monospace; font-size: 11.5pt; background: #f5f7fa;
+          border: 1px solid #d5dbe3; padding: 0.12in 0.16in; line-height: 1.5; margin-bottom: 0.18in; }
+  .muted { color: #666; }
+  .box { border-left: 4px solid #1f3864; background: #f5f7fa; padding: 0.1in 0.16in; margin-top: 0.15in; }
+</style>
+</head>
+<body>
+
+<!-- ============ SLIDE 1 ============ -->
+<section class="slide">
+  <div class="top"><h1>1. What we built</h1><span class="tag">SpendSense · Team 1 · Microland Campus Build Challenge</span></div>
+  <p class="lead"><b>Problem:</b> Finance spends two people × three days a month checking expense claims by hand
+    in Excel. SpendSense loads the claims, shows where the money goes, flags policy breaks, records
+    approve/reject decisions and answers spending questions in plain English.</p>
+  <div class="cols">
+    <div>
+      <h2>Screens</h2>
+      <table>
+        <tr><th>Screen</th><th>Status</th></tr>
+        <tr><td>1. Upload &amp; Overview</td><td>Built</td></tr>
+        <tr><td>AI Categorise <span class="muted">(extra screen)</span></td><td>Built</td></tr>
+        <tr><td>2. Spend Dashboard</td><td>Built</td></tr>
+        <tr><td>3. Claims Explorer</td><td>Built</td></tr>
+        <tr><td>4. Policy Review</td><td>Built</td></tr>
+        <tr><td>5. Ask SpendSense (AI chat)</td><td>Built</td></tr>
+        <tr><td>Stretch: AI monthly summary for the CFO</td><td>Skipped</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Who owned what</h2>
+      <table>
+        <tr><th>Member</th><th>Module</th></tr>
+        <tr><td>Tanmay Prasad<br><span class="muted">Toad0203</span></td>
+            <td>Upload &amp; Overview, AI Categorise, shared data layer, duplicate detection, integration</td></tr>
+        <tr><td>Bandi Aditya<br><span class="muted">Aditya-2434</span></td>
+            <td>Spend Dashboard, Claims Explorer</td></tr>
+        <tr><td>Abhishek Priyadershi<br><span class="muted">abhishekp12345</span></td>
+            <td>Policy Review (rules, approve/reject), Ask SpendSense, LLM client</td></tr>
+      </table>
+      <div class="box"><p>On the sample data: 156 claims, ₹4,06,060, 8 empty categories filled by AI,
+        4 duplicates, 18 claims flagged after categorising.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 2 ============ -->
+<section class="slide">
+  <div class="top"><h1>2. How it works</h1><span class="tag">SpendSense · Team 1</span></div>
+  <div class="flow">
+    CSV upload ──► data_loader.py (validate columns, amounts, dates · find duplicates · save to data/store.json)<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│ get_claims() — every page reads the same data<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▼<br>
+    Overview · AI Categorise · Dashboard · Explorer · Policy Review · Ask SpendSense ──► llm_client.py ──► Gemini / Groq
+  </div>
+  <div class="cols">
+    <div>
+      <h2>Tech stack</h2>
+      <ul>
+        <li><b>Python + Streamlit</b> multi-page web app, one file per screen</li>
+        <li><b>pandas</b> for every calculation; <b>Altair</b> charts</li>
+        <li><b>Storage:</b> JSON file, so categories and review decisions survive a refresh</li>
+        <li><b>LLM:</b> OpenAI SDK against OpenAI-compatible endpoints: Gemini <code>gemini-3.5-flash</code>, Groq <code>openai/gpt-oss-120b</code></li>
+      </ul>
+      <h2 style="margin-top:0.2in">Where the LLM is used</h2>
+      <ul>
+        <li><b>AI Categorise:</b> suggests a category for claims with none, from merchant + description.
+          The reply must be one of the allowed categories, and the reviewer accepts or changes it.</li>
+        <li><b>Ask SpendSense:</b> the LLM turns the question into a JSON plan (filters, group by, metric).
+          Our code checks the plan against allowed values, <b>pandas calculates</b> the answer,
+          and the LLM only phrases it. Numbers match the dashboard.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>LLM errors and rate limits</h2>
+      <ul>
+        <li><b>Automatic fallback:</b> if Gemini fails, the same request goes to Groq. The chat shows "(fallback)".</li>
+        <li><b>Fewer calls:</b> all uncategorised claims go in one request, not one per claim.</li>
+        <li><b>AI output is never trusted blindly:</b> JSON is parsed and checked; made-up categories, claim IDs or columns are rejected.</li>
+        <li><b>Graceful failure:</b> if both providers fail, categories can be picked by hand, and the chat shows a clear message instead of crashing. If phrasing fails, the chat shows the computed numbers as plain text.</li>
+        <li><b>Clear errors:</b> 404 → check model, 401/403 → check key, 429 → rate limit. API keys are hidden in error messages.</li>
+        <li><b>Keys:</b> only in <code>.env</code> (git-ignored); <code>.env.example</code> has placeholders.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 3 ============ -->
+<section class="slide">
+  <div class="top"><h1>3. How we used AI</h1><span class="tag">SpendSense · Team 1</span></div>
+  <div class="cols">
+    <div>
+      <h2>Tools</h2>
+      <ul>
+        <li><b>Tanmay:</b> Claude Code (VS Code)</li>
+        <li><b>Aditya:</b> [tool]</li>
+        <li><b>Abhishek:</b> [tool]</li>
+      </ul>
+      <h2 style="margin-top:0.2in">Best prompts <span class="muted" style="font-weight:normal">(full list in PROMPTS.md)</span></h2>
+      <ul>
+        <li>"Tell the exact breakdown of what each of us should work on": the AI read the data first and found the expected numbers to test against.</li>
+        <li>"Tell how you're going to proceed" before writing any code: led to one shared data layer for all pages.</li>
+        <li>"The user should not be confused ever": numbered steps, tooltips and a "needs your attention" box on every screen.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>AI mistakes we caught</h2>
+      <ul>
+        <li><b>Retired models:</b> the AI defaulted to <code>gemini-2.5-flash</code> and Groq's <code>llama-3.3-70b</code>, both retired (404).
+          We listed the models each key can use, tested them on real claims, and switched.</li>
+        <li><b>Page drew inside another page:</b> after merging, importing Policy Review from the Explorer drew the whole page inside it. Fixed with a <code>__main__</code> guard.</li>
+        <li><b>Order of checks:</b> policy must run <i>after</i> categorising, or 2 Swiggy meals over ₹1,500 are missed (16 → 18 flags).</li>
+      </ul>
+      <h2 style="margin-top:0.2in">Change request</h2>
+      <p>[What was asked · which module it touched · how we built it]</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
