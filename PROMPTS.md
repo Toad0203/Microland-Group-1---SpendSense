@@ -144,12 +144,37 @@ The app doesn't trust the reply. It takes only the `[...]` part, matches categor
 
 ## Abhishek Priyadershi (abhishekp12345): Policy Review, Ask SpendSense, LLM client
 
-**AI tool:** Antigravity
+**AI tool:** Antigravity (Google DeepMind)
 
 ### Key prompts
-1. _prompt, and why it mattered_
-2. _…_
-3. _…_
+
+**1. Specifying Policy Review, Ask SpendSense, and safety constraints**
+> "Implement my assigned modules for SpendSense – Expense Claim Analyser on the existing review-ai branch. First inspect the latest repository files, app.py, data_loader.py, dataset, README.md and .env.example. Reuse existing architecture and shared functions. Do not overwrite teammates' work. Task 1: Policy Review (policy_review.py)... Task 2: Ask SpendSense (ai_chat.py)... Never execute arbitrary LLM-generated code."
+
+*Why it mattered:* Defined all 5 policy checks (Meals ₹1,500, Local Travel ₹3,000, Hotel ₹6,000/night with uncertainty flagging when nights are missing, >₹25,000 Finance review, duplicates), persistent Approve/Reject decisions with reviewer comments, and Ask SpendSense's validated JSON query-plan architecture with Pandas-only calculations.
+
+**2. Pulling teammate changes before completing Member 3**
+> "use this github repo to pull changes which was made by other member"
+
+*Why it mattered:* Synced Member 2's `spend_data.py`, `dashboard.py`, `claims_explorer.py`, and handoff spec so `policy_review.py` exports `build_flags_by_claim()` using `ClaimFlag` and `ai_chat.py` matches `display_category` and Dashboard totals (`₹4,06,060` across 156 claims).
+
+**3. Confirming scope and running automated verification**
+> "i have to do this part, go ahead and i have only 20 minutes"
+
+*Why it mattered:* Locked the deliverables to `policy_review.py`, `ai_chat.py`, and `llm_client.py` and verified all policy rules, Pandas calculations, and Streamlit UI flows via unit and `AppTest` integration tests.
+
+**4. Pushing, running locally, and configuring `.env`**
+> "now, push everything to repo" → "you run" → "i have added my api keys"
+
+*Why it mattered:* Pushed Member 3's modules to `review-ai`, launched the Streamlit app on `http://localhost:8501`, detected and fixed `.env copy.example` → `.env`, and verified a live Gemini API response.
+
+**5. Updating team attribution and prompt history**
+> "add my name in readme file at member 3" → "Abhishek Priyadershi" → "push to thr github repo" → "pull prompt.md and add my prompt into the prompt.md, ,whatever prompt i have given you and then push prompt.md back to the repo"
+
+*Why it mattered:* Added Member 3's name to `README.md`, synced `PROMPTS.md` from `origin/main`, and documented the full prompt log.
 
 ### Where the AI got it wrong, and how I fixed it
-_to fill in_
+
+- **`st.page_link("categorise_page.py")` crashed in standalone mode:** Streamlit `AppTest` on `policy_review.py` hit `StreamlitPageNotFoundError` because `st.page_link` requires `st.navigation` from `app.py`. Fixed by catching the lookup error and falling back to a sidebar hint.
+- **`.env` filename mismatch:** Copying `.env.example` left `.env copy.example`, so Ask SpendSense still reported no API key configured. Renamed it to `.env` (git-ignored) and verified a live `gemini-3.5-flash` test call.
+- **Standalone/import & retired fallback model fixes during integration:** Guarded page rendering cleanly on import and updated Groq's fallback default in `llm_client.py` from `llama-3.3-70b-versatile` to `openai/gpt-oss-120b`.
