@@ -1,0 +1,32 @@
+# SpendSense – Expense Claim Analyser (Team 1)
+
+Web app for a Finance Reviewer: load expense claims, see where the money goes,
+flag policy breaks, approve/reject claims and ask questions in plain English.
+
+## Run it
+```bash
+pip install -r requirements.txt
+cp .env.example .env        # then put your real LLM key in .env
+streamlit run app.py        # opens http://localhost:8501
+```
+
+## Team
+| Member | GitHub | Module | Files |
+|---|---|---|---|
+| Tanmay Prasad | _tbd_ | Upload & Overview, data loading, duplicates, AI auto-categorise | `data_loader.py`, `overview.py`, `categorisation.py` |
+| _Member 2_ | _tbd_ | Spend Dashboard, Claims Explorer | `dashboard.py`, `claims_explorer.py` |
+| _Member 3_ | _tbd_ | Policy Review, Ask SpendSense, LLM client | `policy_review.py`, `ai_chat.py`, `llm_client.py` |
+
+## Shared data API (`data_loader.py`) – every page uses this, never the CSV directly
+| Function | Returns / does |
+|---|---|
+| `get_claims()` | DataFrame of all claims, AI-filled categories included, plus `month` ("2026-10"), `is_duplicate`, `duplicate_of` |
+| `require_claims()` | Same, but stops the page with a hint if nothing is loaded yet |
+| `get_reviews()` | `{claim_id: {status, comment, updated_at}}` – no entry = Pending |
+| `save_review(claim_id, status, comment)` | Saves an Approve/Reject decision (persists after refresh) |
+| `format_inr(n)` | `406060 -> "₹4,06,060"` |
+
+Data is stored in `data/store.json` (git-ignored).
+
+## LLM
+Provider/model set in `.env` (OpenAI-compatible): Gemini primary, Groq backup.
