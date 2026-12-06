@@ -16,7 +16,6 @@ from typing import Any
 
 import pandas as pd
 import streamlit as st
-from streamlit.runtime.scriptrunner import get_script_run_ctx
 
 from data_loader import format_inr, require_claims
 from llm_client import (
@@ -852,6 +851,8 @@ def render_page() -> None:
                 history.append({"role": "assistant", "content": err_msg})
 
 
-if get_script_run_ctx() is not None:
+# Render only when Streamlit runs this file as a page, not when another page imports it
+# (claims_explorer.py imports build_flags_by_claim from policy_review.py).
+if __name__ == "__main__":
     render_page()
 

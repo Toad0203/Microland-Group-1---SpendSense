@@ -132,6 +132,9 @@ def render_claims_explorer(
 
 
 if __name__ == "__main__":
-    claims, policy = load_screen_data()
+    from data_loader import get_claims
+    from policy_review import build_flags_by_claim  # Member 3's policy engine: same flags as Policy Review
+
+    claims, policy = load_screen_data(flags_by_claim=build_flags_by_claim(get_claims()))
     filters = st.session_state.pop("claims_explorer_initial_filters", ClaimFilters())
     render_claims_explorer(claims, policy, initial_filters=filters)

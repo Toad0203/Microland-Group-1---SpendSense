@@ -9,36 +9,11 @@ Safety checks on the AI output:
 - claim_ids the AI made up are ignored
 """
 import json
-import os
 
 import pandas as pd
 
 from data_loader import update_categories
-
-try:
-    from llm_client import ask_llm  # shared client from Member 3: ask_llm(prompt: str) -> str
-except ImportError:
-    ask_llm = None
-
-
-def _temporary_ask_llm(prompt: str) -> str:
-    """TEMPORARY: used only until llm_client.py (Member 3) is in the repo. Delete after."""
-    from openai import OpenAI
-
-    client = OpenAI(
-        base_url=os.getenv("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/"),
-        api_key=os.getenv("LLM_API_KEY"),
-    )
-    resp = client.chat.completions.create(
-        model=os.getenv("LLM_MODEL", "gemini-3.5-flash"),
-        messages=[{"role": "user", "content": prompt}],
-        temperature=0,
-    )
-    return resp.choices[0].message.content
-
-
-def _call_llm(prompt: str) -> str:
-    return ask_llm(prompt) if ask_llm else _temporary_ask_llm(prompt)
+from llm_client import ask_llm  # shared client (Member 3): Gemini, falls back to Groq
 
 
 def build_prompt(claims: pd.DataFrame, categories: list[str]) -> str:
@@ -78,7 +53,7 @@ def parse_suggestions(reply: str, claim_ids: list[str], categories: list[str]) -
 
 def suggest_categories(claims: pd.DataFrame, categories: list[str]) -> dict[str, str | None]:
     """One LLM call for all uncategorised claims (saves rate limit vs one call per claim)."""
-    reply = _call_llm(build_prompt(claims, categories))
+    reply = ask_llm(build_prompt(claims, categories))
     return parse_suggestions(reply, claims["claim_id"].tolist(), categories)
 
 
