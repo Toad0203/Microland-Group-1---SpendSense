@@ -35,6 +35,6 @@ Duplicates are flagged (`is_duplicate`, `duplicate_of`), never deleted; the revi
 ## LLM
 Provider/model set in `.env` (OpenAI-compatible), see `.env.example`:
 - **Primary:** Google Gemini, `gemini-3.5-flash` (`LLM_API_KEY`)
-- **Backup:** Groq, `llama-3.3-70b-versatile` (`GROQ_API_KEY`). `llm_client.py` switches to it
+- **Backup:** Groq, `openai/gpt-oss-120b` (`GROQ_API_KEY`). `llm_client.py` switches to it
   automatically if the Gemini call fails (rate limit, outage, retired model). The chat shows "(fallback)" when it was used.
 - If both fail, AI Categorise lets the reviewer pick categories by hand, and Ask SpendSense shows an error message instead of crashing.

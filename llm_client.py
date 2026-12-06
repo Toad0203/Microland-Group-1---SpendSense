@@ -19,7 +19,7 @@ from openai import OpenAI
 DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash"
 DEFAULT_GROQ_BASE_URL = "https://api.groq.com/openai/v1"
-DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"  # llama-3.3-70b-versatile is retired on Groq
 
 _PLACEHOLDER_KEYS = {"", "your-api-key-here", "your_api_key_here", "changeme"}
 
