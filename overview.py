@@ -89,6 +89,10 @@ m5.metric("Duplicates", duplicates,
 
 st.caption(f"{df['employee_id'].nunique()} employees · {df['department'].nunique()} departments · "
            f"{df['month'].nunique()} months")
+if duplicates:
+    dup_amount = df.loc[df["is_duplicate"], "amount_inr"].sum()
+    st.caption(f"Totals include the {duplicates} duplicate copies ({format_inr(dup_amount)}), "
+               "exactly as in the file. They stay in until a reviewer rejects them on Policy Review.")
 
 
 # ---------- Step 3: what needs attention ----------

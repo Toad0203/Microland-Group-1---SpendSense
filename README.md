@@ -28,5 +28,9 @@ streamlit run app.py        # opens http://localhost:8501
 
 Data is stored in `data/store.json` (git-ignored).
 
+**Team convention, duplicates:** totals everywhere (overview, dashboard, Ask SpendSense) include
+all claims, duplicates too, so every screen shows the same numbers as the raw file.
+Duplicates are flagged (`is_duplicate`, `duplicate_of`), never deleted; the reviewer rejects them on Policy Review.
+
 ## LLM
 Provider/model set in `.env` (OpenAI-compatible): Gemini primary, Groq backup.

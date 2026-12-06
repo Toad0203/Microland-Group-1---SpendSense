@@ -60,6 +60,14 @@ def load_csv(source) -> pd.DataFrame:
         raise ValueError(f"Non-numeric amount_inr in claims: {', '.join(bad[:5])}")
     df["amount_inr"] = amounts.astype(int)
 
+    # Dates must be real YYYY-MM-DD dates: month filters use the first 7 characters,
+    # so a bad date (2026-13-45, 05/10/2026, blank) would silently break them
+    dates = pd.to_datetime(df["claim_date"], format="%Y-%m-%d", errors="coerce")
+    if dates.isna().any():
+        bad = df.loc[dates.isna(), "claim_id"].tolist()
+        raise ValueError(f"Invalid claim_date (expected YYYY-MM-DD) in claims: {', '.join(bad[:5])}"
+                         + (f" and {len(bad) - 5} more" if len(bad) > 5 else ""))
+
     # Remember what the CSV said, so we can always tell AI-filled categories apart
     df["original_category"] = df["category"]
     df["category_source"] = df["category"].map(lambda c: "original" if c else "")
