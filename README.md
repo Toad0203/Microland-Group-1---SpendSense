@@ -80,7 +80,6 @@ Configured in `.env` (see `.env.example`). Both providers use the OpenAI-compati
 
 **Not done / known limits**
 - Stretch goal (AI-written monthly summary for the CFO): not built.
-- Change request: _to be filled in once implemented._
 - Chat history in Ask SpendSense is kept for the browser session only; it is cleared on refresh. Review decisions are saved permanently.
 - Loading a new CSV replaces the current claims and clears categories and review decisions (the app warns before doing this).
 - The AI may only choose from the 8 categories already in the data; it cannot create new ones.
