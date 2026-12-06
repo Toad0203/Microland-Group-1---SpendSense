@@ -64,7 +64,7 @@ The app doesn't trust the reply. It takes only the `[...]` part, matches categor
 
 ## Bandi Aditya (Aditya-2434): Spend Dashboard, Claims Explorer
 
-**AI tool:** _to fill in_
+**AI tool:** Codex
 
 ### Key prompts
 1. _prompt, and why it mattered_
@@ -78,7 +78,7 @@ _to fill in_
 
 ## Abhishek Priyadershi (abhishekp12345): Policy Review, Ask SpendSense, LLM client
 
-**AI tool:** _to fill in_
+**AI tool:** Antigravity
 
 ### Key prompts
 1. _prompt, and why it mattered_
