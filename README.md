@@ -13,9 +13,9 @@ streamlit run app.py        # opens http://localhost:8501
 ## Team
 | Member | GitHub | Module | Files |
 |---|---|---|---|
-| Tanmay Prasad | _tbd_ | Upload & Overview, AI Categorise, data loading, duplicates | `data_loader.py`, `overview.py`, `categorise_page.py`, `categorisation.py` |
-| Aditya Bandi | _tbd_ | Spend Dashboard, Claims Explorer | [Contribution and Member 3 handoff](microland_Aditya_Bandi/README.md) |
-| Abhishek Priyadershi | _tbd_ | Policy Review, Ask SpendSense, LLM client | `policy_review.py`, `ai_chat.py`, `llm_client.py` |
+| Tanmay Prasad | Toad0203 | Upload & Overview, AI Categorise, data loading, duplicates | `data_loader.py`, `overview.py`, `categorise_page.py`, `categorisation.py` |
+| Bandi Aditya | Aditya-2434 | Spend Dashboard, Claims Explorer | `dashboard.py`, `claims_explorer.py`, `claim_table.py`, `spend_data.py`, `spend_widgets.py` ([details](microland_Aditya_Bandi/README.md)) |
+| Abhishek Priyadershi | abhishekp12345 | Policy Review, Ask SpendSense, LLM client | `policy_review.py`, `ai_chat.py`, `llm_client.py` |
 
 ## Shared data API (`data_loader.py`) – every page uses this, never the CSV directly
 | Function | Returns / does |
