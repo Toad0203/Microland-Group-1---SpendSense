@@ -13,7 +13,7 @@ streamlit run app.py        # opens http://localhost:8501
 ## Team
 | Member | GitHub | Module | Files |
 |---|---|---|---|
-| Tanmay Prasad | _tbd_ | Upload & Overview, data loading, duplicates, AI auto-categorise | `data_loader.py`, `overview.py`, `categorisation.py` |
+| Tanmay Prasad | _tbd_ | Upload & Overview, AI Categorise, data loading, duplicates | `data_loader.py`, `overview.py`, `categorise_page.py`, `categorisation.py` |
 | _Member 2_ | _tbd_ | Spend Dashboard, Claims Explorer | `dashboard.py`, `claims_explorer.py` |
 | _Member 3_ | _tbd_ | Policy Review, Ask SpendSense, LLM client | `policy_review.py`, `ai_chat.py`, `llm_client.py` |
 

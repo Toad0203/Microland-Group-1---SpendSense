@@ -1,4 +1,4 @@
-"""AI auto-categorise (Member 1).
+"""AI auto-categorise logic (Member 1). The screen is in categorise_page.py.
 
 For claims with an empty category, the LLM suggests one from merchant + description.
 The reviewer accepts or changes each suggestion; only then is it saved.
@@ -12,9 +12,8 @@ import json
 import os
 
 import pandas as pd
-import streamlit as st
 
-from data_loader import allowed_categories, get_claims, update_categories
+from data_loader import update_categories
 
 try:
     from llm_client import ask_llm  # shared client from Member 3: ask_llm(prompt: str) -> str
@@ -83,64 +82,16 @@ def suggest_categories(claims: pd.DataFrame, categories: list[str]) -> dict[str,
     return parse_suggestions(reply, claims["claim_id"].tolist(), categories)
 
 
-# ---------- UI section (shown on the Upload & Overview page) ----------
+def save_reviewer_choices(rows: pd.DataFrame) -> int:
+    """rows has columns claim_id, ai_suggestion, category (the reviewer's final pick).
+    Saves every row with a category; records whether the reviewer kept the AI's pick.
+    Returns how many were saved."""
+    changes = {}
+    for r in rows.itertuples():
+        if r.category:  # skip rows the reviewer left blank
+            source = "ai_accepted" if r.category == r.ai_suggestion else "manual"
+            changes[r.claim_id] = (r.category, source)
+    if changes:
+        update_categories(changes)
+    return len(changes)
 
-def render_categorise_section() -> None:
-    st.subheader("AI auto-categorise")
-    df = get_claims()
-    categories = allowed_categories(df)
-    pending = df[df["category"] == ""]
-
-    if pending.empty:
-        st.success("Every claim has a category.")
-    else:
-        st.write(f"**{len(pending)}** claims have no category. Ask the AI for suggestions, "
-                 "then accept or change each one before saving.")
-
-        if st.button("Suggest categories with AI", type="primary"):
-            with st.spinner("Asking the LLM..."):
-                try:
-                    st.session_state["ai_suggestions"] = suggest_categories(pending, categories)
-                except Exception as e:  # network, rate limit, bad JSON...
-                    st.error(f"AI unavailable: {e}. You can still pick categories by hand below.")
-
-        suggestions = st.session_state.get("ai_suggestions", {})
-        table = pending[["claim_id", "employee_name", "merchant", "description", "amount_inr"]].copy()
-        table["ai_suggestion"] = table["claim_id"].map(lambda c: suggestions.get(c) or "")
-        table["category"] = table["ai_suggestion"].replace("", None)
-
-        edited = st.data_editor(
-            table,
-            hide_index=True,
-            width="stretch",
-            disabled=["claim_id", "employee_name", "merchant", "description", "amount_inr", "ai_suggestion"],
-            column_config={
-                "amount_inr": st.column_config.NumberColumn("amount (₹)", format="%d"),
-                "ai_suggestion": st.column_config.TextColumn("AI suggestion"),
-                "category": st.column_config.SelectboxColumn("Final category", options=categories),
-            },
-            key="categorise_editor",
-        )
-
-        if st.button("Save categories"):
-            changes = {}
-            for r in edited.itertuples():
-                if r.category:  # skip rows the reviewer left blank
-                    source = "ai_accepted" if r.category == r.ai_suggestion else "manual"
-                    changes[r.claim_id] = (r.category, source)
-            if changes:
-                update_categories(changes)
-                st.session_state.pop("ai_suggestions", None)
-                st.success(f"Saved {len(changes)} categories.")
-                st.rerun()
-            else:
-                st.warning("Pick a category for at least one claim first.")
-
-    # Show what was filled in, so it's always visible which categories came from the AI
-    filled = df[(df["original_category"] == "") & (df["category"] != "")]
-    if not filled.empty:
-        with st.expander(f"Categories filled in by the reviewer ({len(filled)})"):
-            st.dataframe(
-                filled[["claim_id", "merchant", "description", "category", "category_source"]],
-                hide_index=True, width="stretch",
-            )

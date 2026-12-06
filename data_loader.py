@@ -83,18 +83,27 @@ def _write_store(store: dict) -> None:
     os.replace(tmp, STORE_PATH)  # replace in one step so a crash can't leave half a file
 
 
-def save_claims(df: pd.DataFrame, reset_reviews: bool = False) -> None:
-    """Save claims. Loading a new CSV should pass reset_reviews=True."""
+def save_claims(df: pd.DataFrame, reset_reviews: bool = False, source: str = "") -> None:
+    """Save claims. Loading a new CSV should pass reset_reviews=True and the file name."""
     store = _read_store()
     # to_json -> loads converts numpy ints into plain Python ints for json.dump
     store["claims"] = json.loads(df[REQUIRED_COLUMNS + EXTRA_COLUMNS].to_json(orient="records"))
     if reset_reviews:
         store["reviews"] = {}
+    if source:
+        store["source"] = source
+        store["loaded_at"] = datetime.now().strftime("%d %b %Y, %H:%M")
     _write_store(store)
 
 
 def has_claims() -> bool:
     return bool(_read_store()["claims"])
+
+
+def get_load_info() -> dict:
+    """{"source": file name, "loaded_at": time} of the last loaded CSV (empty if none)."""
+    store = _read_store()
+    return {"source": store.get("source", ""), "loaded_at": store.get("loaded_at", "")}
 
 
 def get_claims() -> pd.DataFrame:
