@@ -44,7 +44,12 @@ else:
                 st.session_state["ai_suggestions"] = suggest_categories(pending, categories)
                 st.session_state["suggest_round"] = st.session_state.get("suggest_round", 0) + 1
             except Exception as e:  # network error, rate limit, bad JSON...
-                st.error(f"The AI is unavailable right now ({e}). You can still choose "
+                hint = ("Check LLM_MODEL in .env: the model name may be wrong or retired."
+                        if "404" in str(e) else
+                        "Check LLM_API_KEY in .env." if "401" in str(e) or "403" in str(e) else
+                        "The free-tier rate limit was hit; wait a minute and retry."
+                        if "429" in str(e) else "")
+                st.error(f"The AI is unavailable right now ({e}). {hint} You can still choose "
                          "categories by hand in step 2.")
 
     suggestions = st.session_state.get("ai_suggestions", {})

@@ -30,7 +30,7 @@ def _temporary_ask_llm(prompt: str) -> str:
         api_key=os.getenv("LLM_API_KEY"),
     )
     resp = client.chat.completions.create(
-        model=os.getenv("LLM_MODEL", "gemini-2.5-flash"),
+        model=os.getenv("LLM_MODEL", "gemini-3.5-flash"),
         messages=[{"role": "user", "content": prompt}],
         temperature=0,
     )
